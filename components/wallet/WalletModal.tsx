@@ -2,7 +2,7 @@
 
 import React, { useEffect, useId, useRef, useCallback } from 'react';
 import { useWallet } from '@/context/WalletContext';
-import { Wallet, Shield, Sparkles, Key, ArrowRight, X, AlertCircle } from 'lucide-react';
+import { Wallet, Shield, Sparkles, Link2, Key, ArrowRight, X, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
 // ─── Externalized Labels (ready for i18n adoption) ──────────────
@@ -87,6 +87,7 @@ export default function WalletModal() {
     { name: 'MetaMask', icon: Wallet, desc: 'Popular EVM browser extension' },
     { name: 'Coinbase Wallet', icon: Shield, desc: 'Secure self-custody wallet' },
     { name: 'Rainbow', icon: Sparkles, desc: 'Fun and easy Ethereum wallet' },
+    { name: 'WalletConnect', icon: Link2, desc: 'Scan with mobile wallet' },
   ];
 
   return (
