@@ -2,7 +2,7 @@
 
 import React, { useEffect, useId, useRef, useCallback } from 'react';
 import { useWallet } from '@/context/WalletContext';
-import { Wallet, Shield, Sparkles, Link2, Key, ArrowRight, X, AlertCircle } from 'lucide-react';
+import { Wallet, Shield, Sparkles, Key, ArrowRight, X, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
 // ─── Externalized Labels (ready for i18n adoption) ──────────────
@@ -19,6 +19,7 @@ export default function WalletModal() {
     connectWallet,
     walletError,
     clearWalletError,
+    discoveredWallets,
   } = useWallet();
 
   const modalRef = useRef<HTMLDivElement>(null);
@@ -86,7 +87,6 @@ export default function WalletModal() {
     { name: 'MetaMask', icon: Wallet, desc: 'Popular EVM browser extension' },
     { name: 'Coinbase Wallet', icon: Shield, desc: 'Secure self-custody wallet' },
     { name: 'Rainbow', icon: Sparkles, desc: 'Fun and easy Ethereum wallet' },
-    { name: 'WalletConnect', icon: Link2, desc: 'Scan with mobile wallet' },
   ];
 
   return (
@@ -167,7 +167,11 @@ export default function WalletModal() {
                   </span>
                   <div className="flex-1">
                     <h4 className="font-semibold text-black dark:text-white">{wallet.name}</h4>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">{wallet.desc}</p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                      {discoveredWallets.some((w) => w.info.name.toLowerCase() === wallet.name.toLowerCase())
+                        ? 'Detected — ready to connect'
+                        : wallet.desc}
+                    </p>
                   </div>
                   <span className="text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-800 dark:group-hover:text-white transition-colors">
                     <ArrowRight className="w-4 h-4" />
