@@ -34,14 +34,13 @@ function getSvgY(p: number): number {
 export default function InteractiveCurveSimulator() {
   // ── Simulator Parameters ───────────────────────────────────────────
   // Protocol Rule: An order match occurs when BuyPrice(t) >= SellPrice(t)
-  // Educational Price Discovery Sequence:
-  // Buyer starts lower ($2,700) with positive slope (+0.8/s, bidding higher over time)
-  // Seller starts higher ($3,300) with negative slope (-0.6/s, lowering ask over time)
-  // They start apart with a spread, converge, and match when curves meet (Buy >= Sell)
-  const [buyStart, setBuyStart] = useState(2700);
-  const [buySlope, setBuySlope] = useState(0.8);
-  const [sellStart, setSellStart] = useState(3300);
-  const [sellSlope, setSellSlope] = useState(-0.6);
+  // Buy orders descend over time and sell orders ascend. To demonstrate
+  // convergence under the BuyPrice >= SellPrice match condition, the buy
+  // price starts above the sell price.
+  const [buyStart, setBuyStart] = useState(3300);
+  const [buySlope, setBuySlope] = useState(-0.8);
+  const [sellStart, setSellStart] = useState(2700);
+  const [sellSlope, setSellSlope] = useState(0.6);
 
   const [time, setTime] = useState(0); // 0 to 600 seconds
   const [isPlaying, setIsPlaying] = useState(true);
@@ -55,10 +54,10 @@ export default function InteractiveCurveSimulator() {
 
   // Exact crossing time computation: P_buy(t) = P_sell(t)
   // buyStart + buySlope * t = sellStart + sellSlope * t
-  // t = (sellStart - buyStart) / (buySlope - sellSlope)
+  // t = (buyStart - sellStart) / (sellSlope - buySlope)
   const crossingTime = useMemo(() => {
-    const priceDiff = sellStart - buyStart;
-    const slopeDiff = buySlope - sellSlope;
+    const priceDiff = buyStart - sellStart;
+    const slopeDiff = sellSlope - buySlope;
     if (Math.abs(slopeDiff) < 0.0001) return null;
     const t = priceDiff / slopeDiff;
     return t > 0 && t <= maxTime ? Math.round(t * 100) / 100 : null;
@@ -157,27 +156,27 @@ export default function InteractiveCurveSimulator() {
   const applyPreset = (preset: 'standard' | 'fast' | 'both-negative' | 'both-positive') => {
     setTime(0);
     if (preset === 'standard') {
-      setBuyStart(2700);
-      setBuySlope(0.8);
-      setSellStart(3300);
-      setSellSlope(-0.6);
+      setBuyStart(3300);
+      setBuySlope(-0.8);
+      setSellStart(2700);
+      setSellSlope(0.6);
     } else if (preset === 'fast') {
-      setBuyStart(2800);
-      setBuySlope(1.5);
-      setSellStart(3200);
-      setSellSlope(-1.2);
+      setBuyStart(3200);
+      setBuySlope(-1.5);
+      setSellStart(2800);
+      setSellSlope(1.2);
     } else if (preset === 'both-negative') {
-      // Demonstrates Buy having a -ve slope while still converging and matching
-      setBuyStart(3100);
+      // Both orders descend, but the buy descends more slowly.
+      setBuyStart(3400);
       setBuySlope(-0.5);
-      setSellStart(3400);
+      setSellStart(3100);
       setSellSlope(-1.5);
     } else if (preset === 'both-positive') {
-      // Demonstrates Sell having a +ve slope while still converging and matching
-      setBuyStart(2600);
-      setBuySlope(1.8);
-      setSellStart(2900);
-      setSellSlope(0.8);
+      // Both orders ascend, but the sell ascends faster.
+      setBuyStart(2900);
+      setBuySlope(0.8);
+      setSellStart(2600);
+      setSellSlope(1.8);
     }
     setIsPlaying(true);
   };
